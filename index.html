@@ -1,19 +1,304 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AYNOVIQ AI TEAM</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AYNOVIQ OS | AI WORKSPACE</title>
 <style>
-:root{color-scheme:dark;--bg:#071326;--panel:#0d203b;--line:#1d4771;--cyan:#36d9f5;--blue:#1677df;--gold:#e8bd62;--muted:#9bb1ca}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#12365d 0,transparent 42%),var(--bg);color:#eef7ff;font-family:Tahoma,Arial,sans-serif;min-height:100vh}
-header{padding:28px max(20px,calc((100% - 1100px)/2));border-bottom:1px solid #1c4268;background:#071326cc}header small{color:var(--cyan);letter-spacing:2px}h1{margin:8px 0;font-size:clamp(25px,5vw,42px)}header p,.muted{color:var(--muted)}main{max-width:1100px;margin:28px auto;padding:0 18px}.agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.agent,.work{background:linear-gradient(145deg,#102846,#091a30);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 35px #0003}.agent h3{margin:0 0 8px;color:var(--cyan)}.status{font-size:12px;color:var(--gold)}.work{margin-top:22px}.work h2{margin-top:0}textarea{width:100%;min-height:145px;background:#061326;color:white;border:1px solid #28527c;border-radius:12px;padding:14px;font:inherit;resize:vertical}button{margin-top:12px;background:linear-gradient(90deg,var(--blue),#05a9cf);border:0;border-radius:10px;color:white;padding:13px 24px;font-weight:bold;font-size:15px;cursor:pointer}button:disabled{opacity:.5;cursor:wait}#results{margin-top:20px}.result{background:#07182b;border:1px solid #1d4265;border-radius:12px;padding:15px;margin:12px 0;white-space:pre-wrap;line-height:1.7;overflow-wrap:anywhere}.result h3{color:var(--gold);margin:0 0 8px}.foot{font-size:12px;color:var(--muted);margin-top:18px}
-</style></head>
-<body><header><small>AYNOVIQ TECHNOLOGY &amp; INNOVATION COMPANY</small><h1>AYNOVIQ AI TEAM</h1><p>منصة تنسيق فريق الذكاء الاصطناعي للعمل على مشاريع الشركة</p></header>
-<main><section class="agents" id="agents"><article class="agent"><h3>Gemini</h3><div>التخطيط والتطوير</div><div class="status">جارٍ فحص الإعداد...</div></article><article class="agent"><h3>DeepSeek</h3><div>مراجعة الأخطاء والمخاطر</div><div class="status">جارٍ فحص الإعداد...</div></article><article class="agent"><h3>Qwen</h3><div>تحسين الحل والكود</div><div class="status">جارٍ فحص الإعداد...</div></article><article class="agent"><h3>OpenAI</h3><div>الهندسة المعمارية والمراجعة النهائية</div><div class="status">جارٍ فحص الإعداد...</div></article></section>
-<section class="work"><h2>إسناد مهمة للفريق</h2><p class="muted">اكتب المطلوب مرة واحدة، وسيمر التحليل على الوكلاء بالتتابع حسب المفاتيح التي أعددتها في الخادم.</p><textarea id="task" placeholder="مثال: راجع بنية AYNOVIQ OS وحدد المخاطر وخطة التحسين..."></textarea><button id="run">ابدأ عمل الفريق</button><div id="results"></div><p class="foot">الإصدار الأول ينسّق الردود فقط. لا يعدّل ملفات النظام ولا ينفّذ أو يثبت اختبارات تلقائيًا.</p></section></main>
+:root{
+--bg:#050e1d;--panel:#0b1b31;--panel2:#102744;
+--line:#1d4771;--cyan:#36d9f5;--blue:#1677df;
+--gold:#e8bd62;--muted:#9bb1ca;--green:#59e0a1;
+}
+*{box-sizing:border-box}
+body{
+margin:0;background:var(--bg);color:#edf6ff;
+font-family:Tahoma,Arial,sans-serif;height:100vh;overflow:hidden
+}
+button{font:inherit;cursor:pointer}
+.app{height:100vh;display:flex;flex-direction:column}
+.top{
+height:55px;flex-shrink:0;background:#09182c;
+border-bottom:1px solid var(--line);
+display:flex;align-items:center;justify-content:space-between;padding:0 18px
+}
+.brand{font-size:19px;font-weight:bold;letter-spacing:1px;color:var(--cyan)}
+.brand span{color:white;font-size:11px;display:block;margin-top:4px}
+.topinfo{font-size:11px;color:var(--muted)}
+.layout{display:flex;flex:1;min-height:0}
+.workspace{
+flex:1;min-width:0;display:flex;flex-direction:column;
+background:radial-gradient(ellipse at 50% 0%,#102d4c,transparent 60%),#071426
+}
+.toolbar{
+height:48px;display:flex;align-items:center;gap:15px;
+padding:0 18px;border-bottom:1px solid var(--line);
+font-size:12px;color:var(--muted)
+}
+.toolbar strong{color:var(--cyan)}
+.desktop{flex:1;overflow:auto;padding:20px}
+.welcome{
+border:1px solid #24517d;border-radius:15px;
+background:linear-gradient(120deg,#102b49,#09182c);
+padding:24px;margin-bottom:20px
+}
+.welcome h1{font-size:clamp(24px,4vw,38px);margin:0 0 10px;color:white}
+.welcome h1 span{color:var(--cyan)}
+.welcome p{color:var(--muted);line-height:1.8;font-size:13px}
+.section{font-size:14px;color:var(--cyan);margin:22px 0 14px}
+.apps{
+display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:13px
+}
+.appicon{
+background:linear-gradient(145deg,#153657,#0b1c32);
+border:1px solid #24517d;border-radius:13px;padding:18px 8px;
+text-align:center;min-height:105px;transition:.2s
+}
+.appicon:hover{border-color:var(--cyan);transform:translateY(-3px)}
+.appicon .symbol{font-size:27px;margin-bottom:10px}
+.appicon div:last-child{font-size:12px}
+.editor{
+margin-top:22px;background:#08182b;border:1px solid var(--line);
+border-radius:13px;overflow:hidden
+}
+.editorhead{
+background:#102744;padding:12px 15px;
+display:flex;justify-content:space-between;font-size:12px
+}
+.editorbody{padding:16px;color:var(--muted);font-size:12px;line-height:2}
+.editorbody pre{
+white-space:pre-wrap;overflow-wrap:anywhere;
+font-family:monospace;color:#b8eaff
+}
+.agents{
+width:300px;flex-shrink:0;background:#08182a;
+border-left:1px solid var(--line);
+display:flex;flex-direction:column;min-height:0
+}
+.agenthead{padding:17px;border-bottom:1px solid var(--line)}
+.agenthead h2{font-size:16px;color:var(--cyan);margin:0 0 7px}
+.agenthead p{font-size:11px;color:var(--muted);margin:0}
+.agentlist{padding:12px;overflow-y:auto;flex:1}
+.agent{
+padding:12px;margin-bottom:9px;background:#10243c;
+border:1px solid #1d4265;border-radius:10px
+}
+.agenttop{display:flex;align-items:center;justify-content:space-between}
+.agentname{font-size:13px;font-weight:bold;color:#eaf7ff}
+.agentrole{font-size:10px;color:var(--muted);margin-top:6px}
+.agentstatus{font-size:10px;margin-top:9px;color:var(--gold)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block;margin-left:5px}
+.taskbox{padding:13px;border-top:1px solid var(--line)}
+.taskbox textarea{
+width:100%;height:85px;resize:vertical;
+background:#061326;border:1px solid #28527c;
+border-radius:9px;color:white;padding:10px;font:inherit;font-size:12px
+}
+.run{
+width:100%;border:0;border-radius:8px;padding:12px;
+margin-top:8px;color:white;font-weight:bold;
+background:linear-gradient(90deg,#1677df,#05a9cf)
+}
+.run:disabled{opacity:.5}
+.results{max-height:230px;overflow:auto;margin-top:10px}
+.result{padding:10px;margin-top:8px;background:#102744;border-radius:8px;font-size:11px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.result b{color:var(--gold)}
+.bottom{
+height:35px;flex-shrink:0;background:#09182c;
+border-top:1px solid var(--line);
+display:flex;align-items:center;justify-content:space-between;
+padding:0 15px;color:var(--muted);font-size:10px
+}
+@media(max-width:700px){
+.layout{flex-direction:column;overflow:auto}
+.workspace{flex:none;min-height:450px}
+.agents{width:100%;min-height:400px;border-left:0;border-top:1px solid var(--line)}
+.desktop{padding:13px}
+.topinfo{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header class="top">
+ <div class="brand">AYNOVIQ <span>TECHNOLOGY & INNOVATION</span></div>
+ <div class="topinfo">AYNOVIQ OS WORKSPACE | بيئة العمل الداخلية</div>
+ <div style="color:var(--gold);font-size:12px">● COMMAND CENTER</div>
+</header>
+
+<div class="layout">
+
+<section class="workspace">
+ <div class="toolbar">
+  <strong>سطح مكتب AYNOVIQ</strong>
+  <span>الرئيسية</span>
+  <span>مساحة المشاريع</span>
+  <span>بيئة التطوير</span>
+ </div>
+
+ <main class="desktop">
+
+  <section class="welcome">
+   <div style="color:var(--gold);font-size:11px;letter-spacing:2px">INNOVATING TODAY TO BUILD THE FUTURE</div>
+   <h1>AYNOVIQ <span>OS</span></h1>
+   <p>بيئة العمل المركزية لشركة أينوڤيك للتقنيات والابتكار.<br>
+   مساحة تطوير الأنظمة وإدارة المشاريع والتعاون بين الموظفين الذكيين.</p>
+  </section>
+
+  <h3 class="section">مساحات النظام</h3>
+  <div class="apps">
+   <div class="appicon"><div class="symbol">💻</div><div>تطوير الأنظمة</div></div>
+   <div class="appicon"><div class="symbol">🤖</div><div>الذكاء الاصطناعي</div></div>
+   <div class="appicon"><div class="symbol">📁</div><div>ملفات المشاريع</div></div>
+   <div class="appicon"><div class="symbol">🛡️</div><div>الأمن السيبراني</div></div>
+   <div class="appicon"><div class="symbol">⚙️</div><div>إعدادات النظام</div></div>
+   <div class="appicon"><div class="symbol">🗄️</div><div>قواعد البيانات</div></div>
+   <div class="appicon"><div class="symbol">🔬</div><div>الاختبارات</div></div>
+   <div class="appicon"><div class="symbol">📊</div><div>إدارة المشاريع</div></div>
+  </div>
+
+  <h3 class="section">مساحة عمل المشروع</h3>
+  <section class="editor">
+   <div class="editorhead">
+    <span>PROJECT WORKSPACE</span>
+    <span style="color:var(--gold)">في انتظار ربط ملفات المشروع</span>
+   </div>
+   <div class="editorbody">
+    <div>AYNOVIQ OS / WORKSPACE</div>
+    <pre id="projectInfo">لم يتم تحميل ملفات المشروع بعد.
+
+ستظهر هنا ملفات النظام والكود الذي يعمل عليه الموظفون
+بعد ربط محرك الملفات ومستودع GitHub.
+
+لن يتم عرض ملفات تجريبية على أنها ملفات حقيقية.</pre>
+   </div>
+  </section>
+
+  <h3 class="section">سجل نتائج العمل</h3>
+  <div id="activity" class="editorbody" style="border:1px solid var(--line);border-radius:12px">
+   لم تبدأ أي مهمة بعد.
+  </div>
+
+ </main>
+</section>
+
+<aside class="agents">
+ <div class="agenthead">
+  <h2>AYNOVIQ AI TEAM</h2>
+  <p>الموظفون الذكيون ومراقبة العمل</p>
+ </div>
+
+ <div class="agentlist" id="agents">
+  جارٍ تحميل الموظفين...
+ </div>
+
+ <div class="taskbox">
+  <div style="font-size:13px;color:var(--cyan);margin-bottom:10px">إسناد مهمة للفريق</div>
+  <textarea id="task" placeholder="اكتب أمر تطوير أو إصلاح أو مراجعة..."></textarea>
+  <button class="run" id="run">إرسال المهمة للفريق</button>
+  <div class="results" id="results"></div>
+ </div>
+</aside>
+
+</div>
+
+<footer class="bottom">
+ <span>AYNOVIQ OS © 2026</span>
+ <span id="connection">فحص اتصال الخادم...</span>
+</footer>
+
+</div>
+
 <script>
-const names={gemini:'Gemini',deepseek:'DeepSeek',qwen:'Qwen',openai:'OpenAI'};
-async function loadStatus(){try{const r=await fetch('/api/status');const d=await r.json();document.querySelectorAll('.agent').forEach((el,i)=>{const a=d.agents[i];el.querySelector('.status').textContent=a.configured?'المفتاح مضبوط':'المفتاح غير مضاف';el.querySelector('.status').style.color=a.configured?'#59e0a1':'#e8bd62'})}catch(e){}}
+const agentsBox=document.getElementById('agents');
+const results=document.getElementById('results');
+const activity=document.getElementById('activity');
+const run=document.getElementById('run');
+
+function make(tag,cls,text){
+ const el=document.createElement(tag);
+ if(cls)el.className=cls;
+ if(text!==undefined)el.textContent=text;
+ return el;
+}
+
+async function loadStatus(){
+ try{
+  const response=await fetch('/api/status');
+  if(!response.ok)throw Error();
+  const data=await response.json();
+  agentsBox.replaceChildren();
+
+  data.agents.forEach(agent=>{
+   const card=make('div','agent');
+   const top=make('div','agenttop');
+   const name=make('span','agentname',agent.name);
+   const dot=make('span','dot');
+   dot.style.background=agent.ready?'#59e0a1':
+    agent.configured?'#e8bd62':'#ff7373';
+   top.append(name,dot);
+   card.append(top);
+   card.append(make('div','agentrole',agent.role));
+
+   let status=agent.ready?'الإعداد مكتمل - الاتصال غير مختبر':
+    agent.configured?'المفتاح موجود - يحتاج إعداداً':
+    'المفتاح غير مضاف';
+
+   if(agent.needs_api_url)status+=' | عنوان API مطلوب';
+   if(agent.needs_model)status+=' | النموذج مطلوب';
+
+   card.append(make('div','agentstatus',status));
+   agentsBox.append(card);
+  });
+
+  document.getElementById('connection').textContent='الخادم متصل';
+ }catch(e){
+  agentsBox.textContent='تعذر قراءة حالة الموظفين.';
+  document.getElementById('connection').textContent='تعذر الاتصال بالخادم';
+ }
+}
+
+run.onclick=async()=>{
+ const task=document.getElementById('task').value.trim();
+ if(task.length<3){alert('اكتب المهمة أولاً');return;}
+
+ run.disabled=true;
+ run.textContent='الفريق يعمل...';
+ results.replaceChildren();
+ activity.textContent='بدأ إرسال المهمة إلى الفريق...';
+
+ try{
+  const response=await fetch('/api/task',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({task})
+  });
+
+  if(!response.ok)throw Error();
+  const data=await response.json();
+  results.replaceChildren();
+
+  data.results.forEach(item=>{
+   const card=make('div','result');
+   const heading=make('b','',item.agent+' — '+item.status);
+   const output=make('div','',item.output);
+   card.append(heading,output);
+   results.append(card);
+  });
+
+  activity.textContent='انتهت جولة الفريق.\nعدد النتائج: '+data.results.length+
+   '\n\n'+data.note;
+
+ }catch(e){
+  activity.textContent='تعذر تنفيذ المهمة. افحص اتصال الخادم.';
+ }finally{
+  run.disabled=false;
+  run.textContent='إرسال المهمة للفريق';
+ }
+};
+
 loadStatus();
-document.getElementById('run').onclick=async()=>{const task=document.getElementById('task').value.trim(),btn=document.getElementById('run'),out=document.getElementById('results');if(task.length<3){alert('اكتب المهمة أولاً');return}btn.disabled=true;btn.textContent='الفريق يعمل...';out.innerHTML='<p class="muted">جارٍ تنفيذ جولات الوكلاء بالتتابع...</p>';try{const r=await fetch('/api/task',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task})});const d=await r.json();out.innerHTML='';for(const item of d.results){const card=document.createElement('article');card.className='result';const h=document.createElement('h3');h.textContent=item.agent+' — '+item.role+' ('+item.status+')';const p=document.createElement('div');p.textContent=item.output;card.append(h,p);out.append(card)}const note=document.createElement('p');note.className='foot';note.textContent=d.note;out.append(note)}catch(e){out.textContent='حدث خطأ في الاتصال بالخادم.'}finally{btn.disabled=false;btn.textContent='ابدأ عمل الفريق'}};
-</script></body></html>
+</script>
+</body>
+</html>
